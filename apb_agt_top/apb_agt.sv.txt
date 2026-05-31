@@ -1,0 +1,22 @@
+class apb_agt extends uvm_agent;
+
+	`uvm_component_utils(apb_agt)
+	apb_mon apb_monh;
+	apb_drv apb_drvh;
+	apb_sqr apb_sqrh;
+
+	function new(string name = "apb_agt", uvm_component parent);
+		super.new(name, parent);
+	endfunction
+
+	function void build_phase(uvm_phase phase);
+		super.build_phase(phase);
+		apb_monh = apb_mon::type_id::create("apb_monh", this);
+		apb_drvh = apb_drv::type_id::create("apb_drvh", this);
+		apb_sqrh = apb_sqr::type_id::create("apb_sqr", this);
+	endfunction
+
+	function void connect_phase(uvm_phase phase);
+		apb_drvh.seq_item_port.connect(apb_sqrh.seq_item_export);
+	endfunction
+endclass

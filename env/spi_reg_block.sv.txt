@@ -1,0 +1,55 @@
+class spi_reg_block extends uvm_reg_block;
+    `uvm_object_utils(spi_reg_block)
+
+    cr1 ctr1_reg;
+    cr2 ctr2_reg;
+    br  br_reg;
+    dr dr_reg;
+    uvm_reg_map spi_reg_map;
+
+    function new(string name = "spi_reg_block");
+        super.new(name, build_coverage(UVM_CVR_ADDR_MAP));
+    endfunction
+
+    virtual function void build();
+
+        // cr1 config
+        ctr1_reg = cr1::type_id::create("ctr1_reg");
+        ctr1_reg.configure(this, null, "");  // .configure(parent, hdl_path, hdl_path_slice)
+        ctr1_reg.build();
+        ctr1_reg.add_hdl_path_slice("SPI_CR_1", 0, 8); // .path_slice(path, offset, size)
+
+        // cr2 config
+        ctr2_reg = cr2::type_id::create("ctr2_reg");
+        ctr2_reg.configure(this, null, "");
+        ctr2_reg.build();
+        ctr2_reg.add_hdl_path_slice("SPI_CR_2", 0, 8);
+
+        // br config
+        br_reg = br::type_id::create("br_reg");
+        br_reg.configure(this, null, "");
+        br_reg.build();
+        br_reg.add_hdl_path_slice("SPI_BR", 0, 8);
+
+	//dr config
+	dr_reg = dr::type_id::create("dr_reg");
+	dr_reg.configure(this, null, "");
+	dr_reg.build();
+	dr_reg.add_hdl_path_slice("SPI_DR", 0, 8);
+
+        // create map ONCE
+	spi_reg_map = create_map("spi_reg_map", 'h0, 4, UVM_LITTLE_ENDIAN); // .create_map(name, base_addr, n_bytes, endian)
+
+        // add ALL regs with unique offsets matching PADDR x 4
+        spi_reg_map.add_reg(ctr1_reg, 32'h00000000, "RW");  // PADDR 3'b000  // .add_reg(reg, offset, read/write)
+        spi_reg_map.add_reg(ctr2_reg, 32'h00000004, "RW");  // PADDR 3'b001
+        spi_reg_map.add_reg(br_reg,   32'h00000008, "RW");	// PADDR 3'b010
+	spi_reg_map.add_reg(dr_reg,   32'h00000014, "RW");  //PADDR 3'b101
+        // add_hdl_path ONCE
+        add_hdl_path("top.CORE.APB_INTERFACE", "RTL");
+
+        lock_model();
+
+    endfunction
+
+endclass

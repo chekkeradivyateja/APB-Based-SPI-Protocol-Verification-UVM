@@ -1,0 +1,16 @@
+class spi_config extends uvm_object;
+	
+	`uvm_object_utils(spi_config)
+
+	static int spi_mon_rcvd_xtn_cnt=0;
+   	static int spi_drv_sent_xtn_cnt=0;
+
+	uvm_active_passive_enum is_active = UVM_ACTIVE;
+
+	virtual spi_intf spi_if;
+
+
+	function new(string name = "spi_config");
+		super.new(name);
+	endfunction
+endclass	

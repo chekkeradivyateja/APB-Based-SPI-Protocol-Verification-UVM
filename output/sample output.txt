@@ -1,0 +1,407 @@
+
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(277) @ 0: reporter [Questa UVM] QUESTA_UVM-1.2.3
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(278) @ 0: reporter [Questa UVM]  questa_uvm::init(+struct)
+# UVM_INFO @ 0: reporter [RNTST] Running test spi_cpha1_cpol1_test...
+# include_coverage not located
+#   did you mean recording_detail?
+# UVM_INFO @ 0: reporter [UVMTOP] UVM testbench topology:
+# --------------------------------------------------------------------
+# Name                         Type                        Size  Value
+# --------------------------------------------------------------------
+# uvm_test_top                 spi_cpha1_cpol1_test        -     @481
+#   env_h                      spi_env                     -     @555
+#     apb_toph                 apb_agt_top                 -     @567
+#       apb_agth[0]            apb_agt                     -     @710
+#         apb_drvh             apb_drv                     -     @733
+#           rsp_port           uvm_analysis_port           -     @748
+#           seq_item_port      uvm_seq_item_pull_port      -     @740
+#         apb_monh             apb_mon                     -     @718
+#           monitor_port       uvm_analysis_port           -     @725
+#         apb_sqr              apb_sqr                     -     @756
+#           rsp_export         uvm_analysis_export         -     @763
+#           seq_item_export    uvm_seq_item_pull_imp       -     @857
+#           arbitration_queue  array                       0     -
+#           lock_queue         array                       0     -
+#           num_last_reqs      integral                    32    'd1
+#           num_last_rsps      integral                    32    'd1
+#     sb_h                     spi_sb                      -     @690
+#       fifo_apb[0]            uvm_tlm_analysis_fifo #(T)  -     @873
+#         analysis_export      uvm_analysis_imp            -     @912
+#         get_ap               uvm_analysis_port           -     @904
+#         get_peek_export      uvm_get_peek_imp            -     @888
+#         put_ap               uvm_analysis_port           -     @896
+#         put_export           uvm_put_imp                 -     @880
+#       fifo_spi[0]            uvm_tlm_analysis_fifo #(T)  -     @920
+#         analysis_export      uvm_analysis_imp            -     @959
+#         get_ap               uvm_analysis_port           -     @951
+#         get_peek_export      uvm_get_peek_imp            -     @935
+#         put_ap               uvm_analysis_port           -     @943
+#         put_export           uvm_put_imp                 -     @927
+#     spi_toph                 spi_agt_top                 -     @574
+#       spi_agth[0]            spi_agt                     -     @972
+#         spi_drvh             spi_drv                     -     @996
+#           rsp_port           uvm_analysis_port           -     @1011
+#           seq_item_port      uvm_seq_item_pull_port      -     @1003
+#         spi_monh             spi_mon                     -     @981
+#           monitor_port       uvm_analysis_port           -     @988
+#         spi_seqrh            spi_seqr                    -     @1019
+#           rsp_export         uvm_analysis_export         -     @1026
+#           seq_item_export    uvm_seq_item_pull_imp       -     @1120
+#           arbitration_queue  array                       0     -
+#           lock_queue         array                       0     -
+#           num_last_reqs      integral                    32    'd1
+#           num_last_rsps      integral                    32    'd1
+#     v_seqrh                  spi_virt_seqr               -     @581
+#       rsp_export             uvm_analysis_export         -     @588
+#       seq_item_export        uvm_seq_item_pull_imp       -     @682
+#       arbitration_queue      array                       0     -
+#       lock_queue             array                       0     -
+#       num_last_reqs          integral                    32    'd1
+#       num_last_rsps          integral                    32    'd1
+# --------------------------------------------------------------------
+#
+# UVM_INFO verilog_src/questa_uvm_pkg-1.2/src/questa_uvm_pkg.sv(339) @ 0: reporter [Questa UVM] End Of Elaboration
+# UVM_INFO @ 0: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_monh [spi_mon] SPI Slave Monitor: The ctrl value is 11111111
+# UVM_INFO @ 45000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] PCLK signal value = 0
+# UVM_INFO @ 75000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] The Transaction sent to the DUT from APB Driver is
+#  --------------------------------------------------------------------------------------------------------
+# Name                           Type       Size  Value
+# --------------------------------------------------------------------------------------------------------
+# req                            apb_trans  -     @1168
+#   begin_time                   time       64    35000
+#   depth                        int        32    'd2
+#   parent sequence (name)       string     8     apb_seqh
+#   parent sequence (full name)  string     56    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr.apb_seqh
+#   sequencer                    string     47    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr
+#   PRESETn                      integral   1     'b1
+#   PWRITE                       integral   1     'b1
+#   PSEL                         integral   1     'b0
+#   PENABLE                      integral   1     'b0
+#   PADDR                        integral   3     'b0
+#   PWDATA                       integral   8     'b11111111
+#   PRDATA                       integral   8     'b0
+#   PREADY                       integral   1     'b0
+#   PSLVERR                      integral   1     'b0
+# --------------------------------------------------------------------------------------------------------
+#
+# UVM_INFO @ 75000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_monh [apb_mon] The Data Collected from APB Monitor is
+#  --------------------------------------
+# Name       Type       Size  Value
+# --------------------------------------
+# xtn        apb_trans  -     @1244
+#   PRESETn  integral   1     'b1
+#   PWRITE   integral   1     'b1
+#   PSEL     integral   1     'b1
+#   PENABLE  integral   1     'b1
+#   PADDR    integral   3     'b0
+#   PWDATA   integral   8     'b11111111
+#   PRDATA   integral   8     'b0
+#   PREADY   integral   1     'b1
+#   PSLVERR  integral   1     'b0
+# --------------------------------------
+#
+# UVM_INFO @ 85000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] PCLK signal value = 0
+# UVM_INFO @ 115000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] The Transaction sent to the DUT from APB Driver is
+#  --------------------------------------------------------------------------------------------------------
+# Name                           Type       Size  Value
+# --------------------------------------------------------------------------------------------------------
+# req                            apb_trans  -     @1168
+#   begin_time                   time       64    75000
+#   end_time                     time       64    75000
+#   depth                        int        32    'd2
+#   parent sequence (name)       string     8     apb_seqh
+#   parent sequence (full name)  string     56    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr.apb_seqh
+#   sequencer                    string     47    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr
+#   PRESETn                      integral   1     'b1
+#   PWRITE                       integral   1     'b1
+#   PSEL                         integral   1     'b0
+#   PENABLE                      integral   1     'b0
+#   PADDR                        integral   3     'b1
+#   PWDATA                       integral   8     'b11000
+#   PRDATA                       integral   8     'b0
+#   PREADY                       integral   1     'b0
+#   PSLVERR                      integral   1     'b0
+# --------------------------------------------------------------------------------------------------------
+#
+# UVM_INFO @ 115000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_monh [apb_mon] The Data Collected from APB Monitor is
+#  -----------------------------------
+# Name       Type       Size  Value
+# -----------------------------------
+# xtn        apb_trans  -     @1249
+#   PRESETn  integral   1     'b1
+#   PWRITE   integral   1     'b1
+#   PSEL     integral   1     'b1
+#   PENABLE  integral   1     'b1
+#   PADDR    integral   3     'b1
+#   PWDATA   integral   8     'b11000
+#   PRDATA   integral   8     'b0
+#   PREADY   integral   1     'b1
+#   PSLVERR  integral   1     'b0
+# -----------------------------------
+#
+# UVM_INFO @ 125000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] PCLK signal value = 0
+# UVM_INFO @ 155000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] The Transaction sent to the DUT from APB Driver is
+#  --------------------------------------------------------------------------------------------------------
+# Name                           Type       Size  Value
+# --------------------------------------------------------------------------------------------------------
+# req                            apb_trans  -     @1168
+#   begin_time                   time       64    115000
+#   end_time                     time       64    115000
+#   depth                        int        32    'd2
+#   parent sequence (name)       string     8     apb_seqh
+#   parent sequence (full name)  string     56    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr.apb_seqh
+#   sequencer                    string     47    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr
+#   PRESETn                      integral   1     'b1
+#   PWRITE                       integral   1     'b1
+#   PSEL                         integral   1     'b0
+#   PENABLE                      integral   1     'b0
+#   PADDR                        integral   3     'b10
+#   PWDATA                       integral   8     'b11000
+#   PRDATA                       integral   8     'b0
+#   PREADY                       integral   1     'b0
+#   PSLVERR                      integral   1     'b0
+# --------------------------------------------------------------------------------------------------------
+#
+# UVM_INFO @ 155000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_monh [apb_mon] The Data Collected from APB Monitor is
+#  -----------------------------------
+# Name       Type       Size  Value
+# -----------------------------------
+# xtn        apb_trans  -     @1253
+#   PRESETn  integral   1     'b1
+#   PWRITE   integral   1     'b1
+#   PSEL     integral   1     'b1
+#   PENABLE  integral   1     'b1
+#   PADDR    integral   3     'b10
+#   PWDATA   integral   8     'b11000
+#   PRDATA   integral   8     'b0
+#   PREADY   integral   1     'b1
+#   PSLVERR  integral   1     'b0
+# -----------------------------------
+#
+# UVM_INFO @ 165000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] PCLK signal value = 0
+# UVM_INFO @ 195000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] The Transaction sent to the DUT from APB Driver is
+#  --------------------------------------------------------------------------------------------------------
+# Name                           Type       Size  Value
+# --------------------------------------------------------------------------------------------------------
+# req                            apb_trans  -     @1168
+#   begin_time                   time       64    155000
+#   end_time                     time       64    155000
+#   depth                        int        32    'd2
+#   parent sequence (name)       string     8     apb_seqh
+#   parent sequence (full name)  string     56    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr.apb_seqh
+#   sequencer                    string     47    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr
+#   PRESETn                      integral   1     'b1
+#   PWRITE                       integral   1     'b1
+#   PSEL                         integral   1     'b0
+#   PENABLE                      integral   1     'b0
+#   PADDR                        integral   3     'b101
+#   PWDATA                       integral   8     'b10011100
+#   PRDATA                       integral   8     'b0
+#   PREADY                       integral   1     'b0
+#   PSLVERR                      integral   1     'b0
+# --------------------------------------------------------------------------------------------------------
+#
+# UVM_INFO @ 195000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_monh [apb_mon] The Data Collected from APB Monitor is
+#  --------------------------------------
+# Name       Type       Size  Value
+# --------------------------------------
+# xtn        apb_trans  -     @1257
+#   PRESETn  integral   1     'b1
+#   PWRITE   integral   1     'b1
+#   PSEL     integral   1     'b1
+#   PENABLE  integral   1     'b1
+#   PADDR    integral   3     'b101
+#   PWDATA   integral   8     'b10011100
+#   PRDATA   integral   8     'b0
+#   PREADY   integral   1     'b1
+#   PSLVERR  integral   1     'b0
+# --------------------------------------
+#
+# UVM_INFO @ 195000: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_drvh [spi_drv] SCLK signal value = 1
+# UVM_INFO @ 195000: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_drvh [spi_drv] SPI Slave driver : The ctrl value is 11111111 :
+# UVM_INFO @ 825000: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_drvh [spi_drv] The Transaction sent dut from SPI slave :
+#  ---------------------------------------------------------------------------------------------------------
+# Name                           Type      Size  Value
+# ---------------------------------------------------------------------------------------------------------
+# req                            spi_xtns  -     @1263
+#   begin_time                   time      64    195000
+#   depth                        int       32    'd2
+#   parent sequence (name)       string    8     spi_seqh
+#   parent sequence (full name)  string    58    uvm_test_top.env_h.spi_toph.spi_agth[0].spi_seqrh.spi_seqh
+#   sequencer                    string    49    uvm_test_top.env_h.spi_toph.spi_agth[0].spi_seqrh
+#   ss                           integral  1     'b0
+#   mosi                         integral  8     'b0
+#   miso                         integral  8     'b10110110
+#   spi_inpt_req                 integral  1     'b0
+# ---------------------------------------------------------------------------------------------------------
+#
+# UVM_INFO @ 865000: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_monh [spi_mon] The Transaction received from SPI slave :
+#  ------------------------------------------
+# Name            Type      Size  Value
+# ------------------------------------------
+# xtn             spi_xtns  -     @1149
+#   ss            integral  1     'b0
+#   mosi          integral  8     'b10011100
+#   miso          integral  8     'b10110110
+#   spi_inpt_req  integral  1     'b1
+# ------------------------------------------
+#
+# UVM_INFO @ 865000: uvm_test_top.env_h.sb_h [spi_sb] Scoreboad :
+#   Spi_xtn=
+# ------------------------------------------
+# Name            Type      Size  Value
+# ------------------------------------------
+# xtn             spi_xtns  -     @1149
+#   ss            integral  1     'b0
+#   mosi          integral  8     'b10011100
+#   miso          integral  8     'b10110110
+#   spi_inpt_req  integral  1     'b1
+# ------------------------------------------
+#
+# UVM_INFO @ 865000: reporter [RegModel] Read  register via DPI backdoor: reg_model.ctr1_reg=ff
+# UVM_INFO @ 865000: uvm_test_top.env_h.sb_h [REGISTER] CTRL_REG ff
+#  Pass addr = 0, data = ff
+# UVM_INFO @ 865000: uvm_test_top.env_h.sb_h [REGISTER COMPARED SUCCESSFULLY] CR1
+#
+#
+#  ============= THE MOSI DATA IS CORRECT =============
+#       PWDATA == 10011100
+#         MOSI == 10011100
+#  ================ COMPARISSION PASSED ================
+#
+#
+# UVM_INFO @ 865000: uvm_test_top.env_h.sb_h [spi_sb] Scoreboad :
+#  Apb_xtn =
+# --------------------------------------
+# Name       Type       Size  Value
+# --------------------------------------
+# xtn        apb_trans  -     @1257
+#   PRESETn  integral   1     'b1
+#   PWRITE   integral   1     'b1
+#   PSEL     integral   1     'b1
+#   PENABLE  integral   1     'b1
+#   PADDR    integral   3     'b101
+#   PWDATA   integral   8     'b10011100
+#   PRDATA   integral   8     'b0
+#   PREADY   integral   1     'b1
+#   PSLVERR  integral   1     'b0
+# --------------------------------------
+# ,
+#  Spi_xtn=
+# ------------------------------------------
+# Name            Type      Size  Value
+# ------------------------------------------
+# xtn             spi_xtns  -     @1149
+#   ss            integral  1     'b0
+#   mosi          integral  8     'b10011100
+#   miso          integral  8     'b10110110
+#   spi_inpt_req  integral  1     'b1
+# ------------------------------------------
+#
+# UVM_INFO @ 875000: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_monh [spi_mon] SPI Slave Monitor: The ctrl value is 11111111
+# UVM_INFO @ 1225000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] PCLK signal value = 0
+# UVM_INFO @ 1255000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] The Transaction sent to the DUT from APB Driver is
+#  ---------------------------------------------------------------------------------------------------------
+# Name                           Type       Size  Value
+# ---------------------------------------------------------------------------------------------------------
+# req                            apb_trans  -     @1285
+#   begin_time                   time       64    1225000
+#   depth                        int        32    'd2
+#   parent sequence (name)       string     9     read_seqh
+#   parent sequence (full name)  string     57    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr.read_seqh
+#   sequencer                    string     47    uvm_test_top.env_h.apb_toph.apb_agth[0].apb_sqr
+#   PRESETn                      integral   1     'b1
+#   PWRITE                       integral   1     'b0
+#   PSEL                         integral   1     'b0
+#   PENABLE                      integral   1     'b0
+#   PADDR                        integral   3     'b101
+#   PWDATA                       integral   8     'b11100111
+#   PRDATA                       integral   8     'b10110110
+#   PREADY                       integral   1     'b0
+#   PSLVERR                      integral   1     'b0
+# ---------------------------------------------------------------------------------------------------------
+#
+# UVM_INFO @ 1255000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_monh [apb_mon] The Data Collected from APB Monitor is
+#  --------------------------------------
+# Name       Type       Size  Value
+# --------------------------------------
+# xtn        apb_trans  -     @1289
+#   PRESETn  integral   1     'b1
+#   PWRITE   integral   1     'b0
+#   PSEL     integral   1     'b1
+#   PENABLE  integral   1     'b1
+#   PADDR    integral   3     'b101
+#   PWDATA   integral   8     'b0
+#   PRDATA   integral   8     'b10110110
+#   PREADY   integral   1     'b1
+#   PSLVERR  integral   1     'b0
+# --------------------------------------
+#
+#
+#
+#  ============= THE MISO DATA IS CORRECT =============
+#       PRDATA == 10110110
+#         MISO == 10110110
+#  ================ COMPARISSION PASSED ================
+#
+#
+# UVM_INFO @ 1255000: uvm_test_top.env_h.sb_h [spi_sb] Scoreboad :
+#  Apb_xtn =
+# --------------------------------------
+# Name       Type       Size  Value
+# --------------------------------------
+# xtn        apb_trans  -     @1289
+#   PRESETn  integral   1     'b1
+#   PWRITE   integral   1     'b0
+#   PSEL     integral   1     'b1
+#   PENABLE  integral   1     'b1
+#   PADDR    integral   3     'b101
+#   PWDATA   integral   8     'b0
+#   PRDATA   integral   8     'b10110110
+#   PREADY   integral   1     'b1
+#   PSLVERR  integral   1     'b0
+# --------------------------------------
+# ,
+#  Spi_xtn=
+# ------------------------------------------
+# Name            Type      Size  Value
+# ------------------------------------------
+# xtn             spi_xtns  -     @1149
+#   ss            integral  1     'b0
+#   mosi          integral  8     'b10011100
+#   miso          integral  8     'b10110110
+#   spi_inpt_req  integral  1     'b1
+# ------------------------------------------
+#
+# UVM_INFO verilog_src/uvm-1.1d/src/base/uvm_objection.svh(1267) @ 1355000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+# UVM_INFO @ 1355000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_drvh [apb_drv] APB DRIVER: The no of transactions sent from APB DRIVER are : 5
+# UVM_INFO @ 1355000: uvm_test_top.env_h.apb_toph.apb_agth[0].apb_monh [apb_mon] APB Monitor: The no of transactions collected in the APB Monitor is : 5
+# UVM_INFO @ 1355000: uvm_test_top.env_h.sb_h [spi_sb] SPI SCOREBOARD: The no of compared transactions in Scoreboard : 6
+# UVM_INFO @ 1355000: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_drvh [spi_drv] SPI DRIVER: The Transations sents from SPI Driver is :  1
+# UVM_INFO @ 1355000: uvm_test_top.env_h.spi_toph.spi_agth[0].spi_monh [spi_mon] SPI MONITOR: The no of transaction received in spi monitor : 1
+#
+# --- UVM Report Summary ---
+#
+# ** Report counts by severity
+# UVM_INFO :   38
+# UVM_WARNING :    0
+# UVM_ERROR :    0
+# UVM_FATAL :    0
+# ** Report counts by id
+# [Questa UVM]     3
+# [REGISTER]     1
+# [REGISTER COMPARED SUCCESSFULLY]     1
+# [RNTST]     1
+# [RegModel]     1
+# [TEST_DONE]     1
+# [UVMTOP]     1
+# [apb_drv]    11
+# [apb_mon]     6
+# [spi_drv]     4
+# [spi_mon]     4
+# [spi_sb]     4
+# ** Note: $finish    : /home/cad/eda/Mentor_Graphics/Questasim/questasim/linux_x86_64/../verilog_src/uvm-1.1d/src/base/uvm_root.svh(430)
+#    Time: 1355 ns  Iteration: 54  Instance: /top
+# Saving coverage database on exit...
+# End time: 11:13:18 on May 31,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 1

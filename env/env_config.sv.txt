@@ -1,0 +1,23 @@
+class env_config extends uvm_object;
+
+	`uvm_object_utils(env_config)
+
+	spi_config spi_agt_config[];
+	apb_config apb_agt_config[];
+	spi_reg_block reg_model;
+
+	bit has_functional_coverage =0;
+   	bit has_virtual_sequencer =1;
+   	bit has_scoreboard =1;
+	
+   	bit has_apb_agt;
+   	bit has_spi_agt;
+
+   	int no_of_apb_agent;
+   	int no_of_spi_agent;
+
+	
+	function new(string name = "env_config");
+		super.new(name);
+	endfunction
+endclass

@@ -1,0 +1,85 @@
+class apb_mon extends uvm_monitor;
+
+	`uvm_component_utils(apb_mon)
+
+	apb_config apb_cfg;
+
+	virtual apb_intf.APB_MON_MP apb_if;
+
+	uvm_analysis_port #(apb_trans) monitor_port;
+
+	function new(string name = "apb_mon", uvm_component parent);
+		super.new(name, parent);
+		monitor_port = new("monitor_port", this);
+	endfunction
+
+	function void build_phase(uvm_phase phase);
+		super.build_phase(phase);
+		 if(!uvm_config_db #(apb_config)::get(this, " ", "apb_config", apb_cfg))
+     			`uvm_fatal(get_type_name(), "Cannot get apb_cfg from uvm_config_db. Have you set it?")
+	endfunction
+
+	function void connect_phase(uvm_phase phase);
+		apb_if = apb_cfg.apb_if;
+	endfunction
+
+/*	task run_phase(uvm_phase phase);
+		forever
+		begin
+			collect_data();
+		end
+	endtask
+*/
+	task run_phase(uvm_phase phase);
+	forever begin
+  		@(apb_if.apb_mon_cb);
+
+   		if(apb_if.apb_mon_cb.PSEL &&
+      		apb_if.apb_mon_cb.PENABLE &&
+      		apb_if.apb_mon_cb.PREADY)
+   		begin
+      			collect_data();
+   		end
+	end
+	endtask
+	
+	task collect_data();
+   	
+		apb_trans xtn;
+  		xtn = apb_trans :: type_id :: create("xtn");
+   
+		wait(apb_if.apb_mon_cb.PENABLE && apb_if.apb_mon_cb.PREADY)
+//		if(apb_if.apb_mon_cb.PENABLE && apb_if.apb_mon_cb.PSEL && apb_if.apb_mon_cb.PREADY)
+//		begin
+
+		xtn.PRESETn = apb_if.apb_mon_cb.PRESETn;
+   		xtn.PADDR = apb_if.apb_mon_cb.PADDR;
+   		xtn.PWRITE = apb_if.apb_mon_cb.PWRITE;
+   		xtn.PSEL = apb_if.apb_mon_cb.PSEL;
+   		xtn.PENABLE = apb_if.apb_mon_cb.PENABLE;
+
+   		// Check for the PWRITE, if it is high collect PWDATA
+   		// else collect PRDATA
+   		if(apb_if.apb_mon_cb.PWRITE)
+     			xtn.PWDATA = apb_if.apb_mon_cb.PWDATA;
+   		else
+     			xtn.PRDATA= apb_if.apb_mon_cb.PRDATA;
+   			xtn.PREADY = apb_if.apb_mon_cb.PREADY;
+   			xtn.PSLVERR = apb_if.apb_mon_cb.PSLVERR;
+
+   			`uvm_info(get_type_name(), $sformatf("The Data Collected from APB Monitor is \n %s", xtn.sprint()), UVM_LOW)
+
+   		monitor_port.write(xtn);
+   		apb_cfg.apb_mon_rcvd_xtn_cnt++;
+   		@(apb_if.apb_mon_cb);
+		//end
+ 		endtask
+
+
+ 	function void report_phase(uvm_phase phase);
+   		`uvm_info(get_type_name(), $sformatf("APB Monitor: The no of transactions collected in the APB Monitor is : %0d", apb_cfg.apb_mon_rcvd_xtn_cnt), UVM_LOW)
+ 	endfunction
+
+
+endclass
+

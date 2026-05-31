@@ -1,0 +1,17 @@
+# QuestaSim / ModelSim
+work/
+*.wlf
+*.log
+transcript
+vsim.wlf
+modelsim.ini
+*.ucdb
+
+# Compiled outputs
+*.o
+*.so
+*.out
+
+# OS files
+.DS_Store
+Thumbs.db

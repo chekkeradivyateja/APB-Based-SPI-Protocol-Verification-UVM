@@ -1,0 +1,61 @@
+
+package spi_test_pkg;
+
+  import uvm_pkg::*;
+  `include "uvm_macros.svh"
+
+  // -----------------------------
+  // Transactions
+  // -----------------------------
+  `include "spi_xtns.sv"
+  `include "apb_trans.sv"
+
+  // -----------------------------
+  // Configurations
+  // -----------------------------
+  `include "spi_reg.sv"
+  `include "spi_reg_block.sv"
+  `include "apb_config.sv"
+  `include "spi_config.sv"
+  `include "env_config.sv"
+  
+
+  // -----------------------------
+  // APB Agent
+  // -----------------------------
+  `include "apb_drv.sv"
+  `include "apb_mon.sv"
+  `include "apb_sqr.sv"
+  `include "apb_sqns.sv"
+  `include "apb_agt.sv"
+
+  // -----------------------------
+  // SPI Agent
+  // -----------------------------
+  `include "spi_drv.sv"
+  `include "spi_mon.sv"
+  `include "spi_sqr.sv"
+  `include "spi_sqns.sv"
+  `include "spi_agt.sv"
+
+  // -----------------------------
+  // Virtual Sequencer & Sequences
+  // -----------------------------
+ 
+  // -----------------------------
+  // Agent tops / Env
+  // -----------------------------
+  `include "apb_agt_top.sv"
+  `include "spi_virt_seqr.sv"
+  `include "spi_virt_seqs.sv"
+  `include "agt_top.sv"
+  `include "spi_sb.sv"
+  `include "spi_env.sv"
+
+    // -----------------------------
+  // Test
+  // -----------------------------
+  `include "test.sv"
+
+endpackage
+

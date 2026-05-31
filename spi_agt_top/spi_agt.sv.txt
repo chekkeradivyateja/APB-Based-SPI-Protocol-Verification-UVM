@@ -1,0 +1,30 @@
+class spi_agt extends uvm_agent;
+
+	`uvm_component_utils(spi_agt)
+	spi_config spi_cfg;
+	spi_mon spi_monh;
+	spi_seqr spi_seqrh;	
+	spi_drv spi_drvh;
+
+	function new(string name = "spi_agt", uvm_component parent);
+		super.new(name, parent);
+	endfunction
+
+	function void build_phase(uvm_phase phase);
+		super.build_phase(phase);
+		if(!uvm_config_db #(spi_config)::get(this, "", "spi_config", spi_cfg))
+     			`uvm_fatal(get_type_name(), "Cannot get spi_cfg from uvm_config_db. Have you set it?")
+		spi_monh = spi_mon::type_id::create("spi_monh", this);
+
+		if(spi_cfg.is_active  == UVM_ACTIVE)
+		begin
+		spi_drvh = spi_drv::type_id::create("spi_drvh", this);
+		spi_seqrh = spi_seqr::type_id::create("spi_seqrh", this);
+		end		
+	endfunction
+
+	function void connect_phase(uvm_phase phase);
+		if(spi_cfg.is_active == UVM_ACTIVE)
+			spi_drvh.seq_item_port.connect(spi_seqrh.seq_item_export);
+	endfunction
+endclass	

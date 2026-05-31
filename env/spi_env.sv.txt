@@ -1,0 +1,56 @@
+class spi_env extends uvm_env;
+
+	`uvm_component_utils(spi_env)
+
+	spi_agt_top spi_toph;
+	apb_agt_top apb_toph;
+	spi_virt_seqr v_seqrh;
+	env_config m_cfg;
+	spi_sb sb_h;
+
+	function new(string name = "spi_env", uvm_component parent);
+		super.new(name, parent);
+	endfunction
+
+	virtual function void build_phase(uvm_phase phase);
+		super.build_phase(phase);
+		  if(!uvm_config_db #(env_config)::get(this, "", "env_config", m_cfg))
+     		`uvm_fatal(get_type_name(), "Cannot get m_cfg from uvm_config_db.Have you set it?")
+
+   		if(m_cfg.has_apb_agt)
+     		apb_toph = apb_agt_top :: type_id ::create("apb_toph", this);
+
+   		if(m_cfg.has_spi_agt)
+     		spi_toph = spi_agt_top :: type_id :: create("spi_toph", this);
+
+   		if(m_cfg.has_virtual_sequencer)
+     		v_seqrh = spi_virt_seqr :: type_id :: create("v_seqrh", this);
+
+   	if(m_cfg.has_scoreboard)
+     		sb_h = spi_sb::type_id::create("sb_h",this);
+
+		endfunction
+
+function void connect_phase(uvm_phase phase);
+   if(m_cfg.has_virtual_sequencer)
+     begin
+       if(m_cfg.has_apb_agt)
+	 for(int i=0; i<m_cfg.no_of_apb_agent;i++)
+	   v_seqrh.apb_seqrh[i]=apb_toph.apb_agth[i].apb_sqrh;
+
+       if(m_cfg.has_spi_agt)
+	 for(int i=0; i<m_cfg.no_of_spi_agent; i++)
+	   v_seqrh.spi_seqrh[i]=spi_toph.spi_agth[i].spi_seqrh;
+     end
+
+   if(m_cfg.has_scoreboard)
+     begin
+       for(int i=0; i<m_cfg.no_of_apb_agent; i++)
+	 apb_toph.apb_agth[i].apb_monh.monitor_port.connect(sb_h.fifo_apb[i].analysis_export);
+
+       for(int i=0; i<m_cfg.no_of_spi_agent; i++)
+	 spi_toph.spi_agth[i].spi_monh.monitor_port.connect(sb_h.fifo_spi[i].analysis_export);	
+     end
+
+   endfunction
+endclass	

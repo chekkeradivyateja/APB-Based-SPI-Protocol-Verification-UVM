@@ -1,0 +1,632 @@
+
+
+class spi_sb extends uvm_scoreboard;
+	`uvm_component_utils(spi_sb)
+
+	uvm_tlm_analysis_fifo #(apb_trans) fifo_apb[];
+	uvm_tlm_analysis_fifo #(spi_xtns) fifo_spi[];
+
+	env_config m_cfg;
+
+	apb_trans apb_cov_data;
+	spi_xtns spi_cov_data;
+
+	apb_trans a_xtns;
+	spi_xtns s_xtns;
+
+	apb_trans a[$];
+	spi_xtns s[$];
+
+	int data_varified_cnt;
+
+	spi_reg_block regmodel;
+
+	uvm_status_e status;
+	
+	bit [7:0] CTRL_REG;
+	
+	//cover Groups for APB Host;
+   covergroup apb_cover_group;
+     option.per_instance = 1;
+
+     Reset	:  coverpoint apb_cov_data.PRESETn{bins rst={0,1};}
+     Addr	:  coverpoint apb_cov_data.PADDR{bins addr[]={0,1,2,3,5};}//PADDR to write/read registers
+     Selx	:  coverpoint apb_cov_data.PSEL{bins sel={0,1};}// APB master Slave Select
+     Enable	:  coverpoint apb_cov_data.PENABLE{bins enb ={0,1};}// APB Enable
+     Write	:  coverpoint apb_cov_data.PWRITE{bins wrt[]={0,1};}// Indicates write or read
+     Ready	:  coverpoint apb_cov_data.PREADY{bins rdy={0,1};} //PREADY signal
+     Error	:  coverpoint apb_cov_data.PSLVERR{bins err={0,1};}// PERROR Signal
+     Wdata	:  coverpoint apb_cov_data.PWDATA{bins wdata_low={[8'h00:8'h0f]};
+						  bins wdata_high={[8'h1f:8'hff]};} // Write data
+     Rdata	:  coverpoint apb_cov_data.PRDATA{bins rdata_low={[8'h00:8'h0f]};
+						  bins rdata_high={[8'h1f:8'hff]};}// Read Data
+
+     //Crosses
+     Selx_Enable: cross Selx,Enable;
+     Selx_Enable_Ready: cross Selx, Enable, Ready;
+   endgroup
+
+   covergroup spi_cover_group;
+     option.per_instance = 1;
+		
+     slave_select	: coverpoint spi_cov_data.ss{bins ss={0,1};} // SPI Slave Select
+     miso_data	: coverpoint spi_cov_data.miso{bins miso_low={[8'h00:8'h0f]};
+					       bins miso_high={[8'h1f:8'hff]};}	// Master In Slave Out data
+     mosi_data	: coverpoint spi_cov_data.mosi{bins mosi_low={[8'h00:8'h0f]};
+					       bins mosi_high={[8'h1f:8'hff]};}	// Master Out Slave In data
+     spi_int_req	: coverpoint spi_cov_data.spi_inpt_req{bins inpt[]={0,1};} 
+   endgroup
+
+
+  //METHODS
+
+ function new(string name="spi_scoreboard", uvm_component parent);
+   super.new(name, parent);
+   apb_cov_data = new();
+   spi_cov_data = new();
+
+   apb_cover_group = new();
+   spi_cover_group = new();
+
+   endfunction	
+
+ function void build_phase(uvm_phase phase);
+   super.build_phase(phase);
+
+   if(!uvm_config_db #(env_config)::get(this, "", "env_config", m_cfg))
+     `uvm_fatal(get_type_name(), "Cannot get m_cfg from uvm_config_db. Have you set it?")
+
+   fifo_apb = new[m_cfg.no_of_apb_agent];
+   fifo_spi = new[m_cfg.no_of_spi_agent];
+
+   foreach(fifo_apb[i])
+     fifo_apb[i]=new($sformatf("fifo_apb[%0d]", i), this);
+
+   foreach(fifo_spi[i])
+     fifo_spi[i]=new($sformatf("fifo_spi[%0d]", i), this);	
+	regmodel=m_cfg.reg_model;
+ endfunction
+
+ task run_phase(uvm_phase phase);	
+   fork
+     begin
+       forever  // Logic to get the apb transactions from the APB Monitor
+         begin
+	   fifo_apb[0].get(a_xtns);
+	   apb_cov_data = a_xtns;
+	   apb_cover_group.sample();
+	   compare_data(a_xtns);
+//	   ral;
+	 end
+     end
+     begin
+       forever	// Logic to get the spi transactions from the SPI Monitor
+         begin
+	   fifo_spi[0].get(s_xtns);
+	   spi_cov_data = s_xtns;
+	   spi_cover_group.sample();
+	   `uvm_info(get_type_name(), $sformatf("Scoreboad : \n  Spi_xtn=\n%s",  s_xtns.sprint()), UVM_LOW)
+	   compare_data(a_xtns);
+	   ral;
+	 end
+ end
+	join
+ endtask
+
+
+ task compare_data(apb_trans a_xtns);
+	 //To campare MOSI data and PWdata, data written into spi reg
+   wait(s_xtns!=null);
+   wait(a_xtns!=null);
+   if(a_xtns.PWRITE && (a_xtns.PADDR == 3'b101))
+    	begin
+		if(a_xtns.PWDATA == s_xtns.mosi)
+		begin
+			$display("\n\n ============= THE MOSI DATA IS CORRECT ============= ");
+			$display("\tPWDATA == %b   \n\t  MOSI == %b" ,a_xtns.PWDATA,s_xtns.mosi);	
+			$display(" ================ COMPARISSION PASSED ================ \n\n");
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)			
+			
+		end
+		else
+		begin
+			$display(" ================ MOSI COMPARISSION FAILED ================ ");
+			$display("\tPWDATA == %b    \n\t MOSI == %b" ,a_xtns.PWDATA,s_xtns.mosi);
+			$display(" ========================= FAILED ========================== \n\n");
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)			
+			
+		end
+	end
+
+
+	if((!a_xtns.PWRITE) && (a_xtns.PADDR == 3'b101))
+	begin
+		if(a_xtns.PRDATA == s_xtns.miso)
+		begin
+			$display("\n\n ============= THE MISO DATA IS CORRECT ============= ");
+			$display("\tPRDATA == %b   \n\t  MISO == %b" ,a_xtns.PRDATA,s_xtns.miso);	
+			$display(" ================ COMPARISSION PASSED ================ \n\n");
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)			
+			
+		end
+		else
+		begin
+			$display(" ================ MISO COMPARISSION FAILED ================ ");
+			$display("\tPRDATA == %b \n\t MISO == %b" ,a_xtns.PRDATA,s_xtns.miso);
+			$display(" ========================= FAILED ========================== \n\n");
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)			
+			
+		end
+	end
+
+
+  /* begin
+       $display("********** Score Board Report *************");
+
+       if(a_xtns.PWDATA == s_xtns.mosi)
+	 `uvm_info(get_type_name(), "MOSI Data Comparision is successfull", UVM_LOW)
+       else
+	 `uvm_error(get_type_name(), "MOSI Data Comparision is failed")
+
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)
+       $display("********************************************");
+    end */
+data_varified_cnt++;
+
+endtask
+
+
+/*
+ task compare_data1(apb_trans a_xtns);
+	 wait(s_xtns!=null);
+
+   if((!a_xtns.PWRITE) && (a_xtns.PADDR == 3'b101))
+	begin
+		if(a_xtns.PRDATA == s_xtns.miso)
+		begin
+			$display("\n\n ============= THE MISO DATA IS CORRECT ============= ");
+			$display("\tPRDATA == %b   \n  MISO == %b" ,a_xtns.PRDATA,s_xtns.miso);	
+			$display(" ================ COMPARISSION PASSED ================ \n\n");
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)			
+			
+		end
+		else
+		begin
+			$display(" ================ MISO COMPARISSION FAILED ================ ");
+			$display("\tPRDATA == %b \n MISO == %b" ,a_xtns.PRDATA,s_xtns.miso);
+			$display(" ========================= FAILED ========================== \n\n");
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)			
+			
+		end
+	end
+
+/*	   
+     begin
+       if(a_xtns.PRDATA == s_xtns.miso)
+	 `uvm_info(get_type_name(), "MISO Data Comparision is successfull", UVM_LOW)
+       else
+	 `uvm_error(get_type_name(), "MISO Data Comparision is failed")
+
+       `uvm_info(get_type_name(), $sformatf("Scoreboad : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s", a_xtns.sprint(), s_xtns.sprint()), UVM_LOW)
+       $display("********************************************");
+
+     end 
+  data_varified_cnt++;
+
+   endtask
+   */
+
+
+ function void report_phase(uvm_phase phase);
+   `uvm_info(get_type_name(), $sformatf("SPI SCOREBOARD: The no of compared transactions in Scoreboard : %0d", data_varified_cnt), UVM_LOW)
+ endfunction
+
+
+ 
+task ral;
+	regmodel.ctr1_reg.read(status,CTRL_REG,UVM_BACKDOOR,.map(regmodel.spi_reg_map));
+		`uvm_info("REGISTER",$sformatf("CTRL_REG %h",CTRL_REG), UVM_NONE)
+
+//   For CR1
+	if(a_xtns.PADDR == 0 && a_xtns.PWRITE ==1)
+	if(a_xtns.PWDATA == CTRL_REG)
+
+		begin
+		$display(" Pass addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		`uvm_info("REGISTER COMPARED SUCCESSFULLY","CR1", UVM_NONE)
+		end
+	else
+		begin
+		`uvm_error("Register Compared failed", "CR1")
+		$display("fail  addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		end
+
+
+//	CR2
+
+		if(a_xtns.PADDR == 1 && a_xtns.PWRITE ==1)
+	if(a_xtns.PWDATA == CTRL_REG)
+
+		begin
+		$display(" Pass addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		`uvm_info("REGISTER COMPARED SUCCESSFULLY","CR1", UVM_NONE)
+		end
+	else
+		begin
+		`uvm_error("Register Compared failed", "CR1")
+		$display("fail  addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		end
+
+
+// Baud Rate
+
+		if(a_xtns.PADDR == 2 && a_xtns.PWRITE ==1)
+	if(a_xtns.PWDATA == CTRL_REG)
+
+		begin
+		$display(" Pass addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		`uvm_info("REGISTER COMPARED SUCCESSFULLY","CR1", UVM_NONE)
+		end
+	else
+		begin
+		`uvm_error("Register Compared failed", "CR1")
+		$display("fail  addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		end
+
+
+// Data Reg
+
+
+		if(a_xtns.PADDR == 5 && a_xtns.PWRITE ==1)
+	if(a_xtns.PWDATA == CTRL_REG)
+
+		begin
+		$display(" Pass addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		`uvm_info("REGISTER COMPARED SUCCESSFULLY","CR1", UVM_NONE)
+		end
+	else
+		begin
+		`uvm_error("Register Compared failed", "CR1")
+		$display("fail  addr = %p, data = %h",a_xtns.PADDR,a_xtns.PWDATA);
+		end
+
+	
+endtask
+
+endclass
+
+
+/*
+
+
+
+// Updated code
+
+
+class spi_sb extends uvm_scoreboard;
+    `uvm_component_utils(spi_sb)
+
+    // FIFOs
+    uvm_tlm_analysis_fifo #(apb_trans) fifo_apb[];
+    uvm_tlm_analysis_fifo #(spi_xtns) fifo_spi[];
+
+    // config and reg model
+    env_config    m_cfg;
+    spi_reg_block regmodel;
+    uvm_status_e  status;
+
+    // transaction handles
+    apb_trans a_xtns;
+    spi_xtns  s_xtns;
+
+    // coverage data handles
+    apb_trans apb_cov_data;
+    spi_xtns  spi_cov_data;
+
+    // queue for DR write transactions
+    apb_trans apb_write_q[$];
+
+    // RAL register data
+    bit [7:0] CTRL_REG;
+    bit [7:0] CTRL_REG2;
+    bit [7:0] BR_REG;
+    bit [7:0] DR_REG;
+
+    // counter
+    int data_varified_cnt;
+
+    //--------------------------------------------
+    // APB Coverage Group
+    //--------------------------------------------
+    covergroup apb_cover_group;
+        option.per_instance = 1;
+
+        Reset  : coverpoint apb_cov_data.PRESETn
+                 {bins rst = {0, 1};}
+
+        Addr   : coverpoint apb_cov_data.PADDR
+                 {bins addr[] = {0, 1, 2, 3, 5};}
+
+        Selx   : coverpoint apb_cov_data.PSEL
+                 {bins sel = {0, 1};}
+
+        Enable : coverpoint apb_cov_data.PENABLE
+                 {bins enb = {0, 1};}
+
+        Write  : coverpoint apb_cov_data.PWRITE
+                 {bins wrt[] = {0, 1};}
+
+        Ready  : coverpoint apb_cov_data.PREADY
+                 {bins rdy = {0, 1};}
+
+        Error  : coverpoint apb_cov_data.PSLVERR
+                 {bins err = {0, 1};}
+
+        Wdata  : coverpoint apb_cov_data.PWDATA
+                 {bins wdata_low  = {[8'h00:8'h0f]};
+                  bins wdata_high = {[8'h1f:8'hff]};}
+
+        Rdata  : coverpoint apb_cov_data.PRDATA
+                 {bins rdata_low  = {[8'h00:8'h0f]};
+                  bins rdata_high = {[8'h1f:8'hff]};}
+
+        // cross coverage
+        Selx_Enable       : cross Selx, Enable;
+        Selx_Enable_Ready : cross Selx, Enable, Ready;
+
+    endgroup
+
+    //--------------------------------------------
+    // SPI Coverage Group
+    //--------------------------------------------
+    covergroup spi_cover_group;
+        option.per_instance = 1;
+
+        slave_select : coverpoint spi_cov_data.ss
+                       {bins ss = {0, 1};}
+
+        miso_data    : coverpoint spi_cov_data.miso
+                       {bins miso_low  = {[8'h00:8'h0f]};
+                        bins miso_high = {[8'h1f:8'hff]};}
+
+        mosi_data    : coverpoint spi_cov_data.mosi
+                       {bins mosi_low  = {[8'h00:8'h0f]};
+                        bins mosi_high = {[8'h1f:8'hff]};}
+
+        spi_int_req  : coverpoint spi_cov_data.spi_inpt_req
+                       {bins inpt[] = {0, 1};}
+
+    endgroup
+
+    //--------------------------------------------
+    // Constructor
+    //--------------------------------------------
+    function new(string name = "spi_sb", uvm_component parent);
+        super.new(name, parent);
+        apb_cov_data    = new();
+        spi_cov_data    = new();
+        apb_cover_group = new();
+        spi_cover_group = new();
+    endfunction
+
+    //--------------------------------------------
+    // Build Phase
+    //--------------------------------------------
+    function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
+
+        if(!uvm_config_db #(env_config)::get(this, "", "env_config", m_cfg))
+            `uvm_fatal(get_type_name(),
+                "Cannot get m_cfg from uvm_config_db. Have you set it?")
+
+        fifo_apb = new[m_cfg.no_of_apb_agent];
+        fifo_spi = new[m_cfg.no_of_spi_agent];
+
+        foreach(fifo_apb[i])
+            fifo_apb[i] = new($sformatf("fifo_apb[%0d]", i), this);
+
+        foreach(fifo_spi[i])
+            fifo_spi[i] = new($sformatf("fifo_spi[%0d]", i), this);
+
+        regmodel = m_cfg.reg_model;
+
+    endfunction
+
+    //--------------------------------------------
+    // Run Phase
+    //--------------------------------------------
+    task run_phase(uvm_phase phase);
+        fork
+
+            // APB thread
+            forever begin
+                fifo_apb[0].get(a_xtns);
+                apb_cov_data = a_xtns;
+                apb_cover_group.sample();
+
+                // MISO comparison on reads
+                compare_data1(a_xtns);
+
+                // push DR write transactions to queue
+                if(a_xtns.PWRITE && (a_xtns.PADDR == 3'b101)) begin
+                    apb_write_q.push_back(a_xtns);
+                    `uvm_info(get_type_name(),
+                        $sformatf("DR write pushed to queue | PWDATA=0x%0h | queue_size=%0d",
+                            a_xtns.PWDATA, apb_write_q.size()),
+                        UVM_LOW)
+                end
+
+                // RAL register check
+              //  ral(a_xtns);
+            end
+
+            // SPI thread
+            forever begin
+                fifo_spi[0].get(s_xtns);
+                spi_cov_data = s_xtns;
+                spi_cover_group.sample();
+
+                `uvm_info(get_type_name(),
+                    $sformatf("Scoreboard : \n  Spi_xtn=\n%s", s_xtns.sprint()),
+                    UVM_LOW)
+
+                // wait for matching APB DR write in queue
+                wait(apb_write_q.size() > 0);
+
+                // MOSI comparison with correct APB transaction
+                compare_data(apb_write_q.pop_front());
+            end
+
+        join
+    endtask
+
+    //--------------------------------------------
+    // MOSI Comparison
+    // called from SPI thread with correct DR write
+    //--------------------------------------------
+    task compare_data(apb_trans a_xtns);
+        wait(s_xtns != null);
+        wait(a_xtns != null);
+
+        $display("********** Score Board Report *************");
+
+        if(a_xtns.PWDATA == s_xtns.mosi)
+            `uvm_info(get_type_name(),
+                "MOSI Data Comparision is successfull", UVM_LOW)
+        else
+            `uvm_error(get_type_name(),
+                "MOSI Data Comparision is failed")
+
+        `uvm_info(get_type_name(),
+            $sformatf("Scoreboard : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s",
+                a_xtns.sprint(), s_xtns.sprint()),
+            UVM_LOW)
+
+        $display("********************************************");
+        data_varified_cnt++;
+
+    endtask
+
+    //--------------------------------------------
+    // MISO Comparison
+    // called from APB thread on read transactions
+    //--------------------------------------------
+    task compare_data1(apb_trans a_xtns);
+        wait(s_xtns != null);
+
+        if((!a_xtns.PWRITE) && (a_xtns.PADDR == 3'b101)) begin
+
+            if(a_xtns.PRDATA == s_xtns.miso)
+                `uvm_info(get_type_name(),
+                    "MISO Data Comparision is successfull", UVM_LOW)
+            else
+                `uvm_error(get_type_name(),
+                    "MISO Data Comparision is failed")
+
+            `uvm_info(get_type_name(),
+                $sformatf("Scoreboard : \n Apb_xtn = \n%s,\n Spi_xtn=\n%s",
+                    a_xtns.sprint(), s_xtns.sprint()),
+                UVM_LOW)
+
+            $display("********************************************");
+            data_varified_cnt++;
+
+        end
+    endtask
+
+    //--------------------------------------------
+    // RAL Register Check
+    // reads each register via backdoor and
+    // compares against APB written value
+    //--------------------------------------------
+    task ral(apb_trans a_xtns);
+
+        if(a_xtns.PWRITE) begin
+
+            case(a_xtns.PADDR)
+
+                3'b000: begin  // CR1
+                    regmodel.ctr1_reg.read(status, CTRL_REG,
+                        UVM_BACKDOOR, .map(regmodel.spi_reg_map));
+                    `uvm_info("REGISTER",
+                        $sformatf("CTRL_REG = %h", CTRL_REG), UVM_NONE)
+                    if(a_xtns.PWDATA == CTRL_REG) begin
+                        $display("Pass addr=%0h data=%h",
+                            a_xtns.PADDR, a_xtns.PWDATA);
+                        `uvm_info("REGISTER COMPARED SUCCESSFULLY",
+                            "CR1", UVM_NONE)
+                    end else begin
+                        `uvm_error("Register Compared failed", "CR1")
+                        $display("Fail addr=%0h data=%h",
+                            a_xtns.PADDR, a_xtns.PWDATA);
+                    end
+                end
+
+                3'b001: begin  // CR2
+                    regmodel.ctr2_reg.read(status, CTRL_REG2,
+                        UVM_BACKDOOR, .map(regmodel.spi_reg_map));
+                    `uvm_info("REGISTER",
+                        $sformatf("CTRL_REG2 = %h", CTRL_REG2), UVM_NONE)
+                    if(a_xtns.PWDATA == CTRL_REG2) begin
+                        $display("Pass addr=%0h data=%h",
+                            a_xtns.PADDR, a_xtns.PWDATA);
+                        `uvm_info("REGISTER COMPARED SUCCESSFULLY",
+                            "CR2", UVM_NONE)
+                    end else begin
+                        `uvm_error("Register Compared failed", "CR2")
+                        $display("Fail addr=%0h data=%h",
+                            a_xtns.PADDR, a_xtns.PWDATA);
+                    end
+                end
+
+                3'b010: begin  // BR
+                    regmodel.br_reg.read(status, BR_REG,
+                        UVM_BACKDOOR, .map(regmodel.spi_reg_map));
+                    `uvm_info("REGISTER",
+                        $sformatf("BR_REG = %h", BR_REG), UVM_NONE)
+                    if(a_xtns.PWDATA == BR_REG) begin
+                        $display("Pass addr=%0h data=%h",
+                            a_xtns.PADDR, a_xtns.PWDATA);
+                        `uvm_info("REGISTER COMPARED SUCCESSFULLY",
+                            "BR", UVM_NONE)
+                    end else begin
+                        `uvm_error("Register Compared failed", "BR")
+                        $display("Fail addr=%0h data=%h",
+                            a_xtns.PADDR, a_xtns.PWDATA);
+                    end
+                end
+
+                3'b101: begin  // DR
+                    // DR is TX register
+                    // data moves to shift register immediately after write
+                    // backdoor read returns 0 after transfer
+                    // MOSI comparison handles DR verification
+                    `uvm_info("REGISTER",
+                        "DR write — verified via MOSI comparison",
+                        UVM_NONE)
+                end
+
+                default: begin
+                    // ignore other addresses
+                end
+
+            endcase
+
+        end
+
+    endtask
+
+    //--------------------------------------------
+    // Report Phase
+    //--------------------------------------------
+    function void report_phase(uvm_phase phase);
+        `uvm_info(get_type_name(),
+            $sformatf("SPI SCOREBOARD: The no of compared transactions in Scoreboard : %0d",
+                data_varified_cnt),
+            UVM_LOW)
+    endfunction
+
+endclass
+
+*/
+		

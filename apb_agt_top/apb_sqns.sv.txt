@@ -1,0 +1,763 @@
+class apb_sqns extends uvm_sequence #(apb_trans);
+
+	`uvm_object_utils(apb_sqns)
+
+	env_config env_cfg;
+	spi_reg_block spi_reg_blk;
+
+	uvm_status_e status;
+//	uvm_reg_data_t data1;
+
+	function new(string name = "apb_sqns");
+		super.new(name);
+	endfunction
+
+	task body();
+		if(!uvm_config_db #(env_config)::get(null, get_full_name(), "env_config", env_cfg))
+			`uvm_fatal(get_type_name(), "cannot get env_cfg from config_db. Set it properly")
+
+//		if(!uvm_config_db #(spi_reg_block)::get(null, "","reg_model", spi_reg_blk))
+  //  			`uvm_fatal(get_type_name(), "cannot get spi_reg_blk")
+	this.spi_reg_blk = env_cfg.reg_model;	
+
+	endtask
+	
+endclass
+
+
+// -------------  reset_seqs -------------------
+
+class reset_seqs extends apb_sqns;
+	`uvm_object_utils(reset_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="reset_seqs");
+		super.new(name);
+	endfunction
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+		start_item(req);
+		assert(req.randomize() with {PRESETn == 1'b1; PWRITE==1'b0; PADDR==3'b0;})
+		finish_item(req);
+
+	
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b0; PADDR==3'b001;})
+		finish_item(req);
+	
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b0; PADDR==3'b010;})
+		finish_item(req);
+	
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b0; PADDR==3'b011;})
+		finish_item(req);
+	
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b0; PADDR==3'b101;})
+		finish_item(req);
+
+		req.print;
+	end
+	endtask
+	
+endclass
+
+
+//========================  apb cpha1 cpol1 seq  ===========================
+
+
+
+class apb_cpha1_cpol1_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha1_cpol1_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha1_cpol1_seqs");
+		super.new(name);
+	endfunction
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+
+			
+		req=apb_trans::type_id::create("req");
+
+		//********************* without RAL
+
+		
+		//CR1
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==ctrl;})
+		finish_item(req);
+		//CR2
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b001;PWDATA==8'b0001_1000;})
+		finish_item(req);
+		// Baud rate register 
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b010;PWDATA==8'b0001_1000;})
+		finish_item(req);
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+
+		/*
+
+
+		//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		*/
+	end
+	endtask
+	
+endclass
+
+
+//========================  apb cpha1 cpol0 seq  ===========================
+
+
+
+class apb_cpha1_cpol0_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha1_cpol0_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha1_cpol0_seqs");
+		super.new(name);
+	endfunction
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		//**********without RAL
+		
+		//CR1
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b0011_0110;})
+		finish_item(req);
+		//CR2
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1001;})
+		finish_item(req);
+		//Baud reg
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0100_0000;})
+		finish_item(req);
+		//Data reg
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+		//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		*/
+
+		end
+	endtask
+	
+endclass
+
+
+
+//========================  apb cpha0 cpol1 seq  ===========================
+
+
+
+class apb_cpha0_cpol1_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha0_cpol1_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha0_cpol1_seqs");
+		super.new(name);
+	endfunction
+
+		task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		
+		// Without RAL
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b1011_1011;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0000_1001;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0010_0000;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+		//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+*/
+		end
+	endtask	
+endclass
+
+
+//========================  apb cpha0 cpol0 seq  ===========================
+
+
+
+class apb_cpha0_cpol0_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha0_cpol0_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha0_cpol0_seqs");
+		super.new(name);
+	endfunction
+
+
+		task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		// Without RAL
+		
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b0001_0011;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0000_0001;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0110_0000;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+	       	//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+
+		*/
+		end
+	endtask
+		
+endclass
+
+
+
+//========================  apb cpha1 cpol1 lsbfe0 seq  ===========================
+
+
+
+class apb_cpha1_cpol1_lsbfe0_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha1_cpol1_lsbfe0_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha1_cpol1_lsbfe0_seqs");
+		super.new(name);
+	endfunction
+
+		task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		//without RAL
+		
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==ctrl;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1001;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0001_0010;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+	       	//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		*/
+		end
+	endtask
+		
+endclass
+
+
+
+//========================  apb cpha0 cpol1 lsbfe0 seq  ===========================
+
+
+
+class apb_cpha0_cpol1_lsbfe0_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha0_cpol1_lsbfe0_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha0_cpol1_lsbfe0_seqs");
+		super.new(name);
+	endfunction
+
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+		
+		//Without RAL
+		
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b0101_1010;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1001;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0010_0001;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+	       	//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		*/
+
+		end
+	endtask
+	
+
+endclass
+
+
+//========================  apb cpha1 cpol0 lsbfe0 seq  ===========================
+
+
+
+class apb_cpha1_cpol0_lsbfe0_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha1_cpol0_lsbfe0_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha1_cpol0_lsbfe0_seqs");
+		super.new(name);
+	endfunction
+
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		//Without RAL
+		
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b0011_0110;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1001;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0100_0000;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+	       	//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+
+		*/
+		end
+	endtask
+	
+
+endclass
+
+
+
+//========================  apb cpha0 cpol0 lsbfe0 seq  ===========================
+
+
+class apb_cpha0_cpol0_lsbfe0_seqs extends apb_sqns;
+	`uvm_object_utils(apb_cpha0_cpol0_lsbfe0_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_cpha0_cpol0_lsbfe0_seqs");
+		super.new(name);
+	endfunction
+
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		//Without RAL
+		
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b1111_0000;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1000;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0011_0010;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+	       	//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		*/
+
+		end
+	endtask
+	
+	
+endclass
+
+
+
+//========================  apb low power mode seq  ===========================
+
+
+
+class apb_low_pwr_mode_seqs extends apb_sqns;
+	`uvm_object_utils(apb_low_pwr_mode_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="apb_low_pwr_mode_seqs");
+		super.new(name);
+	endfunction
+
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		//Without RAL
+		
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b1111_1111;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1001;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0001_0011;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+
+		#16000;
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b1011_1111;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1011;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0001_0011;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+	       	//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+
+		*/
+		end
+	endtask
+	
+
+	
+endclass
+
+
+
+//========================  Data register read seq  ===========================
+
+
+
+class apb_data_read_seqs extends apb_sqns;
+	`uvm_object_utils(apb_data_read_seqs)
+
+
+	function new(string name="apb_data_read_seqs");
+		super.new(name);
+	endfunction
+
+	task body;
+		super.body();
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b0; PADDR==3'b101;})
+		finish_item(req);
+		end
+	endtask
+		
+endclass
+
+
+//=================== Baud Rate ===========================
+
+
+class baud_rate_seqs extends apb_sqns;
+	`uvm_object_utils(baud_rate_seqs)
+
+	bit[7:0] ctrl;
+
+	function new(string name="baud_rate_seqs");
+		super.new(name);
+	endfunction
+
+
+	task body;
+		super.body();
+		if(!uvm_config_db #(bit[7:0])::get(null, get_full_name(), "bit[7:0]", ctrl))
+			`uvm_fatal(get_type_name(), "cannot get ctrl from uvm_congig_db, set it properly")
+	repeat(1)
+	begin
+	
+		req=apb_trans::type_id::create("req");
+
+		//Without RAL
+		
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b000; PWDATA==8'b1111_0000;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b001; PWDATA==8'b0001_1000;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b010; PWDATA==8'b0011_0010;})
+		finish_item(req);
+
+		start_item(req);
+		assert(req.randomize()  with {PRESETn == 1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		/*
+
+	       	//*********************** with RAL	
+		
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req); 
+		
+		this.spi_reg_blk.ctr1_reg.write(status, ctrl, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.ctr2_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		this.spi_reg_blk.br_reg.write(status, 8'b0001_1000, .path(UVM_BACKDOOR), .map(spi_reg_blk.spi_reg_map), .parent(this));
+		//Data reg
+		start_item(req);
+		assert(req.randomize() with {PRESETn==1'b1; PWRITE==1'b1; PADDR==3'b101;})
+		finish_item(req);
+		*/
+
+		end
+	endtask
+	
+	
+endclass
+
+
+
